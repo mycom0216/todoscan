@@ -19,7 +19,7 @@ python -m unittest discover -s tests
 | `--fail-on low\|medium\|high` | 해당 심각도 이상이 있으면 종료 코드 1 |
 | `--exclude 패턴` | 반복 가능. `vendor/`는 디렉터리, `*.min.js`는 이름 |
 
-종료 코드: 0 정상, 1 `--fail-on` 기준 이상 발견, 2 입력 오류. 기본 제외: `.git/` `node_modules/` `__pycache__/`
+종료 코드: 0 정상, 1 `--fail-on` 기준 이상 발견, 2 입력 오류. 심볼릭 링크와 정규 파일이 아닌 항목은 읽지 않습니다. 기본 제외: `.git/` `node_modules/` `__pycache__/`
 
 ## 규칙
 | ID | 내용 | 심각도 |

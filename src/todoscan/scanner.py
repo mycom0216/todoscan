@@ -1,6 +1,7 @@
 """디렉터리 순회와 제외 패턴."""
 from __future__ import annotations
 import os
+import stat
 from dataclasses import dataclass, field
 from fnmatch import fnmatch
 from pathlib import Path
@@ -14,7 +15,7 @@ DEFAULT_EXCLUDES = [".git/", "node_modules/", "__pycache__/"]
 class ScanResult:
     items: list[TodoItem] = field(default_factory=list)
     files_scanned: int = 0
-    files_skipped: int = 0  # 지원하지 않는 확장자, 바이너리
+    files_skipped: int = 0  # 지원하지 않는 확장자, 바이너리, 비정규 파일
 
 
 def is_excluded(rel_posix: str, is_dir: bool, patterns: list[str]) -> bool:
@@ -35,7 +36,10 @@ def scan_dir(root: str | Path, exclude: list[str] | None = None) -> ScanResult:
     root = Path(root)
     patterns = DEFAULT_EXCLUDES + list(exclude or [])
     result = ScanResult()
-    for dirpath, dirnames, filenames in os.walk(root):
+    def raise_scan_error(error: OSError) -> None:
+        raise error
+
+    for dirpath, dirnames, filenames in os.walk(root, onerror=raise_scan_error, followlinks=False):
         rel_dir = Path(dirpath).relative_to(root).as_posix()
         rel_dir = "" if rel_dir == "." else rel_dir
         dirnames[:] = sorted(
@@ -47,10 +51,11 @@ def scan_dir(root: str | Path, exclude: list[str] | None = None) -> ScanResult:
             if is_excluded(rel, False, patterns):
                 continue
             ext = Path(name).suffix.lower()
-            if ext not in LANGS:
+            source = root / rel
+            if ext not in LANGS or not stat.S_ISREG(source.lstat().st_mode):
                 result.files_skipped += 1
                 continue
-            data = (root / rel).read_bytes()
+            data = source.read_bytes()
             if b"\0" in data[:4096]:
                 result.files_skipped += 1
                 continue

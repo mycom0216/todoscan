@@ -206,6 +206,22 @@ class TestCli(unittest.TestCase):
             r = scan_dir(d)
             self.assertEqual((r.files_scanned, r.files_skipped, len(r.items)), (0, 1, 0))
 
+    def test_symlink_outside_scan_root_is_skipped(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / "repo"
+            root.mkdir()
+            outside = Path(d) / "outside.py"
+            outside.write_text("# TODO: outside source tree\n", encoding="utf-8")
+            try:
+                (root / "pointer.py").symlink_to(outside)
+            except (OSError, NotImplementedError) as err:
+                self.skipTest(f"symlinks unavailable: {err}")
+            code, out = run_cli("scan", str(root), "--format", "json")
+            self.assertEqual(code, 0)
+            summary = json.loads(out)
+            self.assertEqual((summary["files_scanned"], summary["files_skipped"], summary["items_total"]),
+                             (0, 1, 0))
+
     def test_default_excludes(self):
         with tempfile.TemporaryDirectory() as d:
             Path(d, "node_modules").mkdir()

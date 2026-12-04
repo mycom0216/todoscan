@@ -37,7 +37,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"오류: 디렉터리가 아닙니다: {args.dir}", file=sys.stderr)
         return 2
 
-    summary = build_summary(scan_dir(root, args.exclude), today, args.stale_days)
+    try:
+        summary = build_summary(scan_dir(root, args.exclude), today, args.stale_days)
+    except OSError as e:
+        print(f"오류: 스캔을 완료할 수 없습니다: {e}", file=sys.stderr)
+        return 2
     print(to_json(summary) if args.format == "json" else to_markdown(summary), end="")
 
     if args.fail_on:

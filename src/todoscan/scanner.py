@@ -42,6 +42,7 @@ def scan_dir(root: str | Path, exclude: list[str] | None = None) -> ScanResult:
     for dirpath, dirnames, filenames in os.walk(root, onerror=raise_scan_error, followlinks=False):
         rel_dir = Path(dirpath).relative_to(root).as_posix()
         rel_dir = "" if rel_dir == "." else rel_dir
+        # os.walk가 돌려준 목록을 제자리에서 줄여야 제외할 디렉터리로 내려가지 않는다. 정렬은 같은 파일 집합의 처리 순서를 고정한다.
         dirnames[:] = sorted(
             d for d in dirnames
             if not is_excluded(f"{rel_dir}/{d}".lstrip("/"), True, patterns)
@@ -52,6 +53,7 @@ def scan_dir(root: str | Path, exclude: list[str] | None = None) -> ScanResult:
                 continue
             ext = Path(name).suffix.lower()
             source = root / rel
+            # lstat로 실제 파일 종류를 확인해 심볼릭 링크와 특수 파일은 읽지 않는다. followlinks=False는 디렉터리 순회 옵션이어서 개별 파일 읽기 전에도 이 확인이 필요하다.
             if ext not in LANGS or not stat.S_ISREG(source.lstat().st_mode):
                 result.files_skipped += 1
                 continue

@@ -50,6 +50,7 @@ def _find_start(line: str, markers: tuple[str, ...], block: bool):
     while i < n:
         ch = line[i]
         if quote:
+            # 문자열에서 이스케이프 문자 다음 한 글자를 건너뛴다. 그 글자가 따옴표여도 문자열이 끝났다고 처리하지 않기 위해서다.
             if ch == "\\":
                 i += 2
                 continue
@@ -76,6 +77,7 @@ def extract_comments(lines: list[str], ext: str) -> list[tuple[int, str]]:
         return []
     markers, block = LANGS[ext]
     out: list[tuple[int, str]] = []
+    # 블록 주석 안인지 여부는 줄 사이에 이어진다. 반면 일반 문자열 시작 위치를 찾는 도우미는 매 줄 새로 시작하므로 여러 줄 문자열까지 이해하는 언어 파서는 아니다.
     in_block = False
     for no, line in enumerate(lines, 1):
         if in_block:
@@ -123,6 +125,7 @@ def parse_tag(text: str) -> dict | None:
                 if date_str is None:
                     date_str = part
                     try:
+                        # 날짜처럼 보이는 입력을 먼저 보존하고 실제 달력 날짜는 별도로 검사한다. 형식 오류면 항목을 버리지 않고 후속 규칙에서 지적할 수 있도록 표시한다.
                         date.fromisoformat(part)
                     except ValueError:
                         invalid = True

@@ -206,6 +206,7 @@ class TestCli(unittest.TestCase):
             r = scan_dir(d)
             self.assertEqual((r.files_scanned, r.files_skipped, len(r.items)), (0, 1, 0))
 
+    # 파일명이 스캔 폴더 안에 있어도 링크의 실제 대상은 밖에 있을 수 있다. 보고서가 지정 범위 밖의 내용을 읽지 않는지 확인한다.
     def test_symlink_outside_scan_root_is_skipped(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d) / "repo"

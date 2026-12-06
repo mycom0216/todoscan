@@ -32,6 +32,8 @@ def is_excluded(rel_posix: str, is_dir: bool, patterns: list[str]) -> bool:
     return False
 
 
+# 디렉터리의 파일을 열거하는 일과 개별 파일에서 주석 표식을 읽는 일은 구분됩니다.
+# 스캔 결과가 비어 있을 때는 실제 일치 항목이 없었는지, 제외 규칙이나 읽기 실패로 대상을 보지 못했는지 확인하세요.
 def scan_dir(root: str | Path, exclude: list[str] | None = None) -> ScanResult:
     root = Path(root)
     patterns = DEFAULT_EXCLUDES + list(exclude or [])
